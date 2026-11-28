@@ -66,7 +66,14 @@ pub async fn save_model_provider(input: ProviderInput) -> Result<ProviderTestRes
                     }))
                     .send()
                     .map_err(|error| {
-                        format!("Could not reach the Gemini Interactions API: {error}")
+                        let reason = if error.is_timeout() {
+                            "The Gemini request timed out."
+                        } else if error.is_connect() {
+                            "Amanda could not establish a connection to Google's Gemini API. Check DNS, internet access, firewall, proxy, and TLS settings."
+                        } else {
+                            "Amanda could not send the Gemini request."
+                        };
+                        format!("{reason} Diagnostic details: {error:?}")
                     })?,
                 "Gemini Interactions API",
             )
