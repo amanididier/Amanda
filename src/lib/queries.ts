@@ -64,6 +64,7 @@ type LocalTask = {
   position: number;
   created_at: string;
   updated_at: string;
+  project_name?: string;
 };
 
 export const workspacesQuery = (status: "active" | "archived" = "active") =>
