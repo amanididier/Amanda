@@ -29,7 +29,7 @@ type PlanBlock = {
   source_url: string;
 };
 
-type Draft = Omit<PlanBlock, "id">;
+type Draft = Omit<PlanBlock, "id" | "source" | "lecturer" | "room" | "group_name" | "source_url">;
 
 function kigaliDate(offset = 0) {
   const now = new Date();
