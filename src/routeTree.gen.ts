@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
 import { Route as AuthenticatedShellIndexRouteImport } from './routes/_authenticated/_shell.index'
+import { Route as AuthenticatedShellDailyPlanRouteImport } from './routes/_authenticated/_shell.daily-plan'
 import { Route as AuthenticatedShellArchiveRouteImport } from './routes/_authenticated/_shell.archive'
 import { Route as AuthenticatedShellMemoryRouteImport } from './routes/_authenticated/_shell.memory'
 import { Route as AuthenticatedShellNotesRouteImport } from './routes/_authenticated/_shell.notes'
@@ -31,6 +32,11 @@ const AuthenticatedShellRoute = AuthenticatedShellRouteImport.update({
 const AuthenticatedShellIndexRoute = AuthenticatedShellIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedShellRoute,
+} as any)
+const AuthenticatedShellDailyPlanRoute = AuthenticatedShellDailyPlanRouteImport.update({
+  id: '/daily-plan',
+  path: '/daily-plan',
   getParentRoute: () => AuthenticatedShellRoute,
 } as any)
 const AuthenticatedShellArchiveRoute =
@@ -77,6 +83,8 @@ const AuthenticatedShellWWorkspaceIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedShellIndexRoute
+  '/daily-plan': typeof AuthenticatedShellDailyPlanRoute
+  '/daily-plan': typeof AuthenticatedShellDailyPlanRoute
   '/archive': typeof AuthenticatedShellArchiveRoute
   '/memory': typeof AuthenticatedShellMemoryRoute
   '/notes': typeof AuthenticatedShellNotesRoute
@@ -106,12 +114,15 @@ export interface FileRoutesById {
   '/_authenticated/_shell/research': typeof AuthenticatedShellResearchRoute
   '/_authenticated/_shell/settings': typeof AuthenticatedShellSettingsRoute
   '/_authenticated/_shell/': typeof AuthenticatedShellIndexRoute
+  '/_authenticated/_shell/daily-plan': typeof AuthenticatedShellDailyPlanRoute
   '/_authenticated/_shell/w/$workspaceId': typeof AuthenticatedShellWWorkspaceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/daily-plan'
+    | '/daily-plan'
     | '/archive'
     | '/memory'
     | '/notes'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_shell/research'
     | '/_authenticated/_shell/settings'
     | '/_authenticated/_shell/'
+    | '/_authenticated/_shell/daily-plan'
     | '/_authenticated/_shell/w/$workspaceId'
   fileRoutesById: FileRoutesById
 }
@@ -168,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedShellIndexRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
+    '/_authenticated/_shell/daily-plan': {
+      id: '/_authenticated/_shell/daily-plan'
+      path: '/daily-plan'
+      fullPath: '/daily-plan'
+      preLoaderRoute: typeof AuthenticatedShellDailyPlanRouteImport
       parentRoute: typeof AuthenticatedShellRoute
     }
     '/_authenticated/_shell/archive': {
@@ -230,6 +249,7 @@ interface AuthenticatedShellRouteChildren {
   AuthenticatedShellResearchRoute: typeof AuthenticatedShellResearchRoute
   AuthenticatedShellSettingsRoute: typeof AuthenticatedShellSettingsRoute
   AuthenticatedShellIndexRoute: typeof AuthenticatedShellIndexRoute
+  AuthenticatedShellDailyPlanRoute: typeof AuthenticatedShellDailyPlanRoute
   AuthenticatedShellWWorkspaceIdRoute: typeof AuthenticatedShellWWorkspaceIdRoute
 }
 
@@ -241,6 +261,7 @@ const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
   AuthenticatedShellResearchRoute: AuthenticatedShellResearchRoute,
   AuthenticatedShellSettingsRoute: AuthenticatedShellSettingsRoute,
   AuthenticatedShellIndexRoute: AuthenticatedShellIndexRoute,
+  AuthenticatedShellDailyPlanRoute: AuthenticatedShellDailyPlanRoute,
   AuthenticatedShellWWorkspaceIdRoute: AuthenticatedShellWWorkspaceIdRoute,
 }
 
