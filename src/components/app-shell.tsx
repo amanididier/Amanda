@@ -58,6 +58,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { executeSql, isDesktopApp } from "@/lib/database";
 import { workspacesQuery } from "@/lib/queries";
 import { ensureLocalModelConnection, stopLocalModel } from "@/lib/local-model-session";
+import { startDailyOfficialTimetableRefresh } from "@/lib/daily-plan-sync";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { createWorkspace, type WorkspaceType } from "@/lib/workspaces";
@@ -77,6 +78,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme } = useTheme();
+
+  useEffect(() => {
+    if (!isDesktopApp()) return;
+    return startDailyOfficialTimetableRefresh(queryClient);
+  }, [queryClient]);
 
   useEffect(() => {
     if (!isDesktopApp() || startupAttempted.current) return;
