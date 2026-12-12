@@ -192,13 +192,19 @@ fn migrations() -> Vec<Migration> {
         Migration {
             version: 31,
             description: "create_daily_schedule_blocks",
-            sql: "CREATE TABLE schedule_blocks (id TEXT PRIMARY KEY NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'personal' CHECK (kind IN ('class', 'personal')), notes TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT 'manual', external_id TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
+            sql: "CREATE TABLE schedule_blocks (id TEXT PRIMARY KEY NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'personal' CHECK (kind IN ('class', 'personal')), notes TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT 'manual', external_id TEXT, class_id TEXT, lecturer TEXT NOT NULL DEFAULT '', room TEXT NOT NULL DEFAULT '', group_name TEXT NOT NULL DEFAULT '', source_url TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
             kind: MigrationKind::Up,
         },
         Migration {
             version: 32,
             description: "index_daily_schedule_blocks",
             sql: "CREATE INDEX schedule_blocks_date_time_idx ON schedule_blocks(date, start_time);",
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 33,
+            description: "unique_official_schedule_ids",
+            sql: "CREATE UNIQUE INDEX schedule_blocks_external_id_idx ON schedule_blocks(external_id) WHERE external_id IS NOT NULL;",
             kind: MigrationKind::Up,
         },
     ]
