@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { executeSql, isDesktopApp, selectRows } from "@/lib/database";
 
 export const Route = createFileRoute("/_authenticated/_shell/daily-plan")({
-  head: () => ({ meta: [{ title: "Daily Plan — Amanda" }, { name: "description", content: "A calm view of today and tomorrow." }] }),
+  head: () => ({ meta: [{ title: "Daily Plan — Amanda" }, { name: "description", content: "Your official university classes and personal sessions for today and tomorrow." }] }),
   component: DailyPlanPage,
 });
 
@@ -113,7 +113,7 @@ function DailyPlanPage() {
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Your schedule · Kigali time</p>
           <h1 className="mt-2 font-serif text-4xl tracking-tight">Daily plan</h1>
-          <p className="mt-2 text-sm text-muted-foreground">A clear look at what’s next. Classes and personal time, together.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Your University of Rwanda Computer Science Year 1 classes and personal time, together.</p><p className="mt-1 text-xs text-muted-foreground">Official timetable refreshes daily at 20:00 Kigali time.</p>
         </div>
         <Button onClick={() => openNew(today)} className="shrink-0"><Plus data-icon="inline-start" /> Add activity</Button>
       </div>
@@ -146,7 +146,7 @@ function DailyPlanPage() {
           <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{editing ? "Edit activity" : "Add activity"}</h2><Button variant="ghost" size="icon" onClick={() => setShowEditor(false)}><X className="size-4" /></Button></div>
           <div className="space-y-3">
             <label className="block text-xs font-medium">Activity name<Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="e.g. Data Structures lecture" className="mt-1" /></label>
-            <label className="block text-xs font-medium">Date<Input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="mt-1" min={today} /></label>
+            <label className="block text-xs font-medium">Date<Input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="mt-1" min={today} max={tomorrow} /></label>
             <div className="grid grid-cols-2 gap-3"><label className="block text-xs font-medium">Starts<Input type="time" value={draft.start_time} onChange={(e) => setDraft({ ...draft, start_time: e.target.value })} className="mt-1" /></label><label className="block text-xs font-medium">Ends<Input type="time" value={draft.end_time} onChange={(e) => setDraft({ ...draft, end_time: e.target.value })} className="mt-1" /></label></div>
             <label className="block text-xs font-medium">Type<select className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Draft["kind"] })}><option value="class">University class</option><option value="personal">Personal session</option></select></label>
             <label className="block text-xs font-medium">Short note (optional)<Input value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} placeholder="Room, topic, or reminder" className="mt-1" /></label>
