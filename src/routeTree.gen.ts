@@ -84,7 +84,6 @@ const AuthenticatedShellWWorkspaceIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedShellIndexRoute
   '/daily-plan': typeof AuthenticatedShellDailyPlanRoute
-  '/daily-plan': typeof AuthenticatedShellDailyPlanRoute
   '/archive': typeof AuthenticatedShellArchiveRoute
   '/memory': typeof AuthenticatedShellMemoryRoute
   '/notes': typeof AuthenticatedShellNotesRoute
@@ -95,6 +94,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedShellIndexRoute
+  '/daily-plan': typeof AuthenticatedShellDailyPlanRoute
   '/archive': typeof AuthenticatedShellArchiveRoute
   '/memory': typeof AuthenticatedShellMemoryRoute
   '/notes': typeof AuthenticatedShellNotesRoute
@@ -122,7 +122,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/daily-plan'
-    | '/daily-plan'
     | '/archive'
     | '/memory'
     | '/notes'
@@ -133,6 +132,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/daily-plan'
     | '/archive'
     | '/memory'
     | '/notes'
