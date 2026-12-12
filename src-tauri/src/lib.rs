@@ -189,6 +189,12 @@ fn migrations() -> Vec<Migration> {
             sql: "CREATE INDEX local_attachments_message_id_idx ON local_attachments(message_id, created_at);",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 31,
+            description: "create_daily_schedule_blocks",
+            sql: "CREATE TABLE schedule_blocks (id TEXT PRIMARY KEY NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'personal' CHECK (kind IN ('class', 'personal')), notes TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT 'manual', external_id TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); CREATE INDEX schedule_blocks_date_time_idx ON schedule_blocks(date, start_time);",
+            kind: MigrationKind::Up,
+        },
     ]
 }
 
