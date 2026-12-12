@@ -166,7 +166,7 @@ export const activeTasksQuery = queryOptions({
   queryKey: ["tasks", "active"],
   queryFn: () =>
     selectRows<LocalTask>(
-      "SELECT tasks.*, workspaces.name AS project_name FROM tasks INNER JOIN workspaces ON workspaces.id = tasks.project_id WHERE tasks.status != $1 AND workspaces.status = $2 AND workspaces.is_system = 0 ORDER BY tasks.due_date IS NULL, tasks.due_date ASC, tasks.created_at DESC",
-      ["done", "active"],
+      "SELECT tasks.*, workspaces.name AS project_name FROM tasks INNER JOIN workspaces ON workspaces.id = tasks.project_id WHERE workspaces.status = $1 AND workspaces.is_system = 0 ORDER BY tasks.updated_at DESC",
+      ["active"],
     ),
 });
