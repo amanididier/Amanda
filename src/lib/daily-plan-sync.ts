@@ -88,7 +88,8 @@ export function startDailyOfficialTimetableRefresh(queryClient: QueryClient) {
   const check = async () => {
     if (stopped) return;
     const { date, minutes } = kigaliParts();
-    if (minutes < 20 * 60 || localStorage.getItem(SYNC_KEY) === date) return;
+    const lastSyncDate = localStorage.getItem(SYNC_KEY);
+    if (lastSyncDate === date || (lastSyncDate !== null && minutes < 20 * 60)) return;
     try {
       const count = await syncOfficialComputerScienceYearOne(queryClient);
       console.info(`Amanda synced ${count} official Computer Science Year 1 sessions for ${date} (Africa/Kigali).`);
