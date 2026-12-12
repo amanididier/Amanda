@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
+import { isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
 import { Bell, CalendarDays, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -60,42 +60,14 @@ function DailyPlanPage() {
 
   useEffect(() => {
     if (!desktop) return;
-    let alive = true;
-    const setup = async () => {
+    void (async () => {
       try {
-        let granted = await isPermissionGranted();
-        if (!granted) granted = (await requestPermission()) === "granted";
-        if (!granted || !alive) return;
+        const granted = await isPermissionGranted();
+        if (!granted) await requestPermission();
       } catch {
-        // Permission can be enabled later in Windows settings; the planner remains usable.
+        toast.warning("Enable Amanda notifications in Windows settings to receive class reminders.");
       }
-    };
-    void setup();
-    const check = async () => {
-      const now = new Date();
-      const nowKigali = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-      const currentDate = nowKigali.toISOString().slice(0, 10);
-      const currentMinutes = nowKigali.getUTCHours() * 60 + nowKigali.getUTCMinutes();
-      const upcoming = await selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes, source, lecturer, room, group_name, source_url FROM schedule_blocks WHERE date = $1", [currentDate]).catch(() => []);
-      for (const block of upcoming) {
-        const [hour, minute] = block.start_time.split(":").map(Number);
-        const start = hour * 60 + minute;
-        const reminderKey = `amanda-plan-reminded:${block.id}:${block.date}`;
-        if (start - 10 <= currentMinutes && currentMinutes < start && !localStorage.getItem(reminderKey)) {
-          try {
-            let granted = await isPermissionGranted();
-            if (!granted) granted = (await requestPermission()) === "granted";
-            if (granted) {
-              sendNotification({ title: "Coming up in 10 minutes", body: block.title + " · " + block.start_time });
-              localStorage.setItem(reminderKey, "1");
-            }
-          } catch { /* Notifications are best-effort; never block the planner. */ }
-        }
-      }
-    };
-    void check();
-    const timer = window.setInterval(() => void check(), 30_000);
-    return () => { alive = false; window.clearInterval(timer); };
+    })();
   }, [desktop]);
 
   const grouped = useMemo(() => [today, tomorrow].map((date) => ({ date, items: blocks.filter((block) => block.date === date).sort((a, b) => a.start_time.localeCompare(b.start_time)) })), [blocks, today, tomorrow]);
