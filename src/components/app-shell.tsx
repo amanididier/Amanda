@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   FlaskConical,
+  CalendarDays,
   FolderKanban,
   Home,
   Menu,
@@ -64,6 +65,7 @@ import { UpdateNotice } from "@/components/update-notice";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", icon: Home },
+  { to: "/daily-plan", label: "Daily Plan", icon: CalendarDays },
   { to: "/notes", label: "Daily Notes", icon: NotebookPen },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/research", label: "Research", icon: FlaskConical },
@@ -79,7 +81,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isDesktopApp() || startupAttempted.current) return;
     startupAttempted.current = true;
-    void ensureLocalModelConnection(queryClient).catch(() => {});
+    void ensureLocalModelConnection(queryClient).catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      queryClient.setQueryData(["model-boot-error"], message);
+      toast.error("Amanda's local model could not start", { description: message, duration: 12000 });
+    });
   }, [queryClient]);
 
   useEffect(() => {
