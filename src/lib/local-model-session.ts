@@ -57,30 +57,45 @@ export async function ensureLocalModelConnection(
     if (!connection) {
       throw new Error("Amanda tried three times to start the local model but could not. " + (lastStartError instanceof Error ? lastStartError.message : String(lastStartError)));
     }
-    const testResponse = await fetch(`${connection.baseUrl}/v1/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${connection.apiKey}`,
-      },
-      signal: AbortSignal.timeout(45_000),
-      body: JSON.stringify({
-        messages: [{ role: "user", content: "Reply with exactly: Amanda is ready." }],
-        max_tokens: 24,
-        temperature: 0.1,
-        stream: false,
-      }),
-    });
+    let warmupError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const testResponse = await fetch(`${connection.baseUrl}/v1/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${connection.apiKey}`,
+          },
+          signal: AbortSignal.timeout(45_000),
+          body: JSON.stringify({
+            messages: [{ role: "user", content: "Reply with exactly: Amanda is ready." }],
+            max_tokens: 24,
+            temperature: 0.1,
+            stream: false,
+          }),
+        });
 
-    if (!testResponse.ok) {
-      throw new Error(`The local model test returned HTTP ${testResponse.status}`);
+        if (!testResponse.ok) throw new Error(`The local model warm-up returned HTTP ${testResponse.status}`);
+        const testResult = (await testResponse.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        if (!testResult.choices?.[0]?.message?.content?.trim()) {
+          throw new Error("The model started but did not return a chat response.");
+        }
+        warmupError = undefined;
+        break;
+      } catch (error) {
+        warmupError = error;
+        if (attempt < 3) {
+          await invoke("stop_local_model").catch(() => undefined);
+          await new Promise((resolve) => window.setTimeout(resolve, attempt * 1500));
+          connection = await invoke<LocalModelConnection>("start_local_model", { modelPath: selectedPath });
+        }
+      }
     }
-
-    const testResult = (await testResponse.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    if (!testResult.choices?.[0]?.message?.content?.trim()) {
-      throw new Error("The model started but did not return a chat response.");
+    if (warmupError) {
+      await invoke("stop_local_model").catch(() => undefined);
+      throw new Error("Amanda started the local runtime, but its test response failed after three attempts. " + (warmupError instanceof Error ? warmupError.message : String(warmupError)));
     }
 
     queryClient.setQueryData(["model-connection"], connection);
