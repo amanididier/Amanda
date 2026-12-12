@@ -5,6 +5,7 @@ import { executeSql, selectRows } from "@/lib/database";
 const OFFICIAL_SOURCE = "https://raw.githubusercontent.com/amanididier/cst-timetable/main/public/data/official-timetable.json";
 const GROUP_ID = "g7800";
 const SYNC_KEY = "amanda-official-timetable-sync";
+const INITIAL_SYNC_KEY = "amanda-official-timetable-initial-sync";
 
 type OfficialTimetable = {
   classes?: Array<{ id: string; name?: string; sourceUrl?: string }>;
@@ -39,7 +40,7 @@ function kigaliParts(now = new Date()) {
 
 let syncPromise: Promise<number> | null = null;
 
-export async function syncOfficialComputerScienceYearOne(queryClient?: QueryClient) {
+export async function syncOfficialComputerScienceYearOne(queryClient?: QueryClient, markDailyRefresh = true) {
   if (syncPromise) return syncPromise;
   syncPromise = (async () => {
     const response = await fetch(OFFICIAL_SOURCE, { cache: "no-store" });
@@ -74,7 +75,8 @@ export async function syncOfficialComputerScienceYearOne(queryClient?: QueryClie
     }
 
     const { date } = kigaliParts();
-    localStorage.setItem(SYNC_KEY, date);
+    localStorage.setItem(INITIAL_SYNC_KEY, "1");
+    if (markDailyRefresh) localStorage.setItem(SYNC_KEY, date);
     if (queryClient) await queryClient.invalidateQueries({ queryKey: ["daily-plan"] });
     return ids.size;
   })().finally(() => {
@@ -89,9 +91,10 @@ export function startDailyOfficialTimetableRefresh(queryClient: QueryClient) {
     if (stopped) return;
     const { date, minutes } = kigaliParts();
     const lastSyncDate = localStorage.getItem(SYNC_KEY);
-    if (lastSyncDate === date || (lastSyncDate !== null && minutes < 20 * 60)) return;
+    const initialSyncDone = localStorage.getItem(INITIAL_SYNC_KEY) === "1";
+    if (initialSyncDone && (lastSyncDate === date || minutes < 20 * 60)) return;
     try {
-      const count = await syncOfficialComputerScienceYearOne(queryClient);
+      const count = await syncOfficialComputerScienceYearOne(queryClient, minutes >= 20 * 60);
       console.info(`Amanda synced ${count} official Computer Science Year 1 sessions for ${date} (Africa/Kigali).`);
     } catch (error) {
       console.error("Amanda could not refresh the official university timetable; keeping the last valid copy.", error);
