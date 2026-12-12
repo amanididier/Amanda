@@ -22,6 +22,11 @@ type PlanBlock = {
   end_time: string;
   kind: "class" | "personal";
   notes: string;
+  source: string;
+  lecturer: string;
+  room: string;
+  group_name: string;
+  source_url: string;
 };
 
 type Draft = Omit<PlanBlock, "id">;
@@ -48,7 +53,7 @@ function DailyPlanPage() {
   const [showEditor, setShowEditor] = useState(false);
   const { data: blocks = [], isLoading } = useQuery({
     queryKey: ["daily-plan", today, tomorrow],
-    queryFn: () => selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes FROM schedule_blocks WHERE date IN ($1, $2) ORDER BY date ASC, start_time ASC", [today, tomorrow]),
+    queryFn: () => selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes, source, lecturer, room, group_name, source_url FROM schedule_blocks WHERE date IN ($1, $2) ORDER BY date ASC, start_time ASC", [today, tomorrow]),
     enabled: desktop,
     refetchInterval: 60_000,
   });
@@ -71,7 +76,7 @@ function DailyPlanPage() {
       const nowKigali = new Date(now.getTime() + 2 * 60 * 60 * 1000);
       const currentDate = nowKigali.toISOString().slice(0, 10);
       const currentMinutes = nowKigali.getUTCHours() * 60 + nowKigali.getUTCMinutes();
-      const upcoming = await selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes FROM schedule_blocks WHERE date = $1", [currentDate]).catch(() => []);
+      const upcoming = await selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes, source, lecturer, room, group_name, source_url FROM schedule_blocks WHERE date = $1", [currentDate]).catch(() => []);
       for (const block of upcoming) {
         const [hour, minute] = block.start_time.split(":").map(Number);
         const start = hour * 60 + minute;
@@ -156,7 +161,7 @@ function DailyPlanPage() {
                 <div className="divide-y divide-border">{items.map((block) => <div key={block.id} className="group flex items-center gap-4 px-4 py-4 sm:px-5">
                   <div className="w-24 shrink-0"><p className="font-mono text-sm tabular-nums">{block.start_time}</p><p className="font-mono text-xs text-muted-foreground tabular-nums">{block.end_time}</p></div>
                   <div className="h-9 w-1 shrink-0 rounded-full" style={{ background: block.kind === "class" ? "var(--chart-2)" : "var(--chart-1)" }} />
-                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{block.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{block.kind === "class" ? "University class" : "Personal session"}{block.notes ? " · " + block.notes : ""}</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{block.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{block.kind === "class" ? "University class" : "Personal session"}{block.lecturer ? " · " + block.lecturer : ""}{block.room ? " · " + block.room : ""}{block.notes ? " · " + block.notes : ""}</p>{block.source_url && <a className="mt-1 inline-block text-[11px] text-muted-foreground underline underline-offset-2" href={block.source_url} target="_blank" rel="noreferrer">Official timetable</a>}</div>
                   <div className="flex shrink-0 items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"><Button variant="ghost" size="icon" aria-label="Edit activity" onClick={() => openEdit(block)}><Pencil className="size-4" /></Button><Button variant="ghost" size="icon" aria-label="Delete activity" onClick={() => void deleteBlock(block.id)}><Trash2 className="size-4" /></Button></div>
                 </div>)}</div>}
             </div>
