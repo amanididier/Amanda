@@ -59,6 +59,7 @@ import { executeSql, isDesktopApp } from "@/lib/database";
 import { workspacesQuery } from "@/lib/queries";
 import { ensureLocalModelConnection, stopLocalModel } from "@/lib/local-model-session";
 import { startDailyOfficialTimetableRefresh } from "@/lib/daily-plan-sync";
+import { startDailyPlanNotifications } from "@/lib/daily-plan-notifications";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { createWorkspace, type WorkspaceType } from "@/lib/workspaces";
@@ -83,6 +84,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!isDesktopApp()) return;
     return startDailyOfficialTimetableRefresh(queryClient);
   }, [queryClient]);
+
+  useEffect(() => {
+    if (!isDesktopApp()) return;
+    return startDailyPlanNotifications();
+  }, []);
 
   useEffect(() => {
     if (!isDesktopApp() || startupAttempted.current) return;
