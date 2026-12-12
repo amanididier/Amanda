@@ -7,7 +7,7 @@ import { CreateWorkspaceDialog } from "@/components/app-shell";
 import { LocalWorkspaceChat } from "@/components/local-workspace-chat";
 import { TemporaryChat } from "@/components/temporary-chat";
 import { Button } from "@/components/ui/button";
-import { generalAssistantWorkspaceQuery } from "@/lib/queries";
+import { activeTasksQuery, generalAssistantWorkspaceQuery } from "@/lib/queries";
 import { setPendingWorkspacePrompt } from "@/lib/pending-workspace-prompt";
 
 export const Route = createFileRoute("/_authenticated/_shell/")({
@@ -26,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/_shell/")({
 function WorkspaceHomePage() {
   const navigate = useNavigate();
   const { data: workspace, isLoading } = useQuery(generalAssistantWorkspaceQuery);
+  const { data: tasks = [] } = useQuery(activeTasksQuery);
   const [temporary, setTemporary] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -52,7 +53,7 @@ function WorkspaceHomePage() {
         ) : workspace ? (
           <LocalWorkspaceChat
             workspace={workspace}
-            tasks={[]}
+            tasks={tasks}
             landing
             onBeginWorkspace={(prompt) => {
               setPendingWorkspacePrompt(prompt);

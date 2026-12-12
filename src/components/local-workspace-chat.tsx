@@ -45,6 +45,7 @@ type WorkspaceTask = {
   description: string;
   status: string;
   due_date: string | null;
+  project_name?: string;
 };
 
 type LocalMessage = {
@@ -1090,8 +1091,8 @@ function createProjectContext(
     },
     openTasks: tasks
       .filter((task) => task.status !== "done")
-      .slice(0, 10)
-      .map((task) => ({ id: task.id, title: task.title.slice(0, 120), dueDate: task.due_date })),
+       .slice(0, 20)
+      .map((task) => ({ id: task.id, title: task.title.slice(0, 120), project: task.project_name ?? workspace.name, dueDate: task.due_date })),
     recentCompletedTasks: tasks
       .filter((task) => task.status === "done")
       .slice(0, 3)
@@ -1132,7 +1133,7 @@ function createProjectContext(
 
   const actionPolicy =
     workspace.is_system === 1
-      ? "This is Amanda's general conversation, not a project. Do not propose or perform database actions. Use only the globally scoped saved notes, memories, and research supplied; do not imply access to a project unless the user opens it."
+      ? "This is Amanda's general conversation, not a project. Do not propose or perform database actions. You may answer questions about the user's tasks using the supplied openTasks and recentCompletedTasks lists, including project names and due dates where available. These lists are the user's current task context, not permission to modify anything. Use only the globally scoped saved notes, memories, and research supplied; do not imply access to a project's private notes or conversations unless the user opens it."
       : workspace.workspace_type === "project"
         ? "You may propose one supported project action only when the user explicitly asks to create a task or note, save a memory, complete an existing task, or create a roadmap. Ask a focused clarification question in normal text if important details are missing. Every tool call is only a proposal: the user must approve it in Amanda before anything is written. Never claim a proposed action is complete. Never delete data, access files, run commands, or perform actions outside this project."
         : "This research workspace is read-only for actions. Do not propose database changes; answer from the supplied context and ask the user to use the visible controls to save information.";

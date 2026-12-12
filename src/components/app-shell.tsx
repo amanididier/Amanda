@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   FlaskConical,
+  CalendarDays,
   FolderKanban,
   Home,
   Menu,
@@ -57,6 +58,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { executeSql, isDesktopApp } from "@/lib/database";
 import { workspacesQuery } from "@/lib/queries";
 import { ensureLocalModelConnection, stopLocalModel } from "@/lib/local-model-session";
+import { startDailyOfficialTimetableRefresh } from "@/lib/daily-plan-sync";
+import { startDailyPlanNotifications } from "@/lib/daily-plan-notifications";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { createWorkspace, type WorkspaceType } from "@/lib/workspaces";
@@ -64,6 +67,7 @@ import { UpdateNotice } from "@/components/update-notice";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", icon: Home },
+  { to: "/daily-plan", label: "Daily Plan", icon: CalendarDays },
   { to: "/notes", label: "Daily Notes", icon: NotebookPen },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/research", label: "Research", icon: FlaskConical },
@@ -77,9 +81,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
 
   useEffect(() => {
+    if (!isDesktopApp()) return;
+    return startDailyOfficialTimetableRefresh(queryClient);
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!isDesktopApp()) return;
+    return startDailyPlanNotifications();
+  }, []);
+
+  useEffect(() => {
     if (!isDesktopApp() || startupAttempted.current) return;
     startupAttempted.current = true;
-    void ensureLocalModelConnection(queryClient).catch(() => {});
+    void ensureLocalModelConnection(queryClient).catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      queryClient.setQueryData(["model-boot-error"], message);
+      toast.error("Amanda's local model could not start", { description: message, duration: 12000 });
+    });
   }, [queryClient]);
 
   useEffect(() => {
