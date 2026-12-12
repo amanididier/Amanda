@@ -66,7 +66,7 @@ export async function ensureLocalModelConnection(
             "Content-Type": "application/json",
             Authorization: `Bearer ${connection.apiKey}`,
           },
-          signal: AbortSignal.timeout(45_000),
+          signal: AbortSignal.timeout(90_000),
           body: JSON.stringify({
             messages: [{ role: "user", content: "Reply with exactly: Amanda is ready." }],
             max_tokens: 24,
