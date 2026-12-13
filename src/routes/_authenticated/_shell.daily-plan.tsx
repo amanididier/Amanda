@@ -140,7 +140,7 @@ function DailyPlanPage() {
 
   function setRepeatDays(days: number[]) {
     const colors = { ...draft.recurrence_colors };
-    for (const day of days) colors[day] = weekdays[day].color;
+    for (const day of days) colors[day] = weekdays[day]?.color ?? "#3979E8";
     setDraft({ ...draft, recurrence_days: days, recurrence_colors: colors });
   }
 
@@ -193,7 +193,7 @@ function DailyPlanPage() {
         {items.length === 0 ? <div className="px-5 py-14 text-center"><CalendarDays className="mx-auto mb-3 size-7 text-muted-foreground" /><p className="text-sm font-medium">A clear day ahead</p><p className="mt-1 text-xs text-muted-foreground">Nothing scheduled for this day yet.</p><Button variant="link" size="sm" onClick={openNew}>Add your first activity</Button></div> :
           <div className="divide-y divide-border">{items.map((block) => {
             const days = parseDays(block.recurrence_days);
-            const dayColor = days.length ? (JSON.parse(block.recurrence_colors || "{}") as Record<number, string>)[weekdayIndex(date)] || weekdays[weekdayIndex(date)].color : block.kind === "class" ? "var(--chart-2)" : "var(--chart-1)";
+            const dayColor = days.length ? (JSON.parse(block.recurrence_colors || "{}") as Record<number, string>)[weekdayIndex(date)] || weekdays[weekdayIndex(date)]?.color || "#3979E8" : block.kind === "class" ? "var(--chart-2)" : "var(--chart-1)";
             return <div key={block.id} className="group flex items-center gap-4 px-4 py-4 sm:px-5">
               <div className="w-20 shrink-0"><p className="font-mono text-sm tabular-nums">{block.start_time}</p><p className="font-mono text-xs text-muted-foreground tabular-nums">{block.end_time}</p></div>
               <div className="h-11 w-1.5 shrink-0 rounded-full" style={{ background: dayColor }} />
