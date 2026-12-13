@@ -209,8 +209,14 @@ fn migrations() -> Vec<Migration> {
         },
         Migration {
             version: 34,
-            description: "add_weekly_schedule_recurrence",
-            sql: "ALTER TABLE schedule_blocks ADD COLUMN recurrence_days TEXT NOT NULL DEFAULT '[]'; ALTER TABLE schedule_blocks ADD COLUMN recurrence_colors TEXT NOT NULL DEFAULT '{}';",
+            description: "add_weekly_schedule_recurrence_days",
+            sql: "ALTER TABLE schedule_blocks ADD COLUMN recurrence_days TEXT NOT NULL DEFAULT '[]';",
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 35,
+            description: "add_weekly_schedule_recurrence_colors",
+            sql: "ALTER TABLE schedule_blocks ADD COLUMN recurrence_colors TEXT NOT NULL DEFAULT '{}';",
             kind: MigrationKind::Up,
         },
     ]
