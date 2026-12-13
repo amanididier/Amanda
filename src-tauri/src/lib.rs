@@ -207,6 +207,12 @@ fn migrations() -> Vec<Migration> {
             sql: "CREATE UNIQUE INDEX schedule_blocks_external_id_idx ON schedule_blocks(external_id) WHERE external_id IS NOT NULL;",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 34,
+            description: "add_weekly_schedule_recurrence",
+            sql: "ALTER TABLE schedule_blocks ADD COLUMN recurrence_days TEXT NOT NULL DEFAULT '[]'; ALTER TABLE schedule_blocks ADD COLUMN recurrence_colors TEXT NOT NULL DEFAULT '{}';",
+            kind: MigrationKind::Up,
+        },
     ]
 }
 
