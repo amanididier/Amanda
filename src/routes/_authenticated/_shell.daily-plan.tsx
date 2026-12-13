@@ -88,6 +88,7 @@ function DailyPlanPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft(date));
   const [showEditor, setShowEditor] = useState(false);
+  const [showRepeatPicker, setShowRepeatPicker] = useState(true);
   const { data: blocks = [], isLoading } = useQuery({
     queryKey: ["daily-plan", date],
     queryFn: () => selectRows<PlanBlock>("SELECT id, date, title, start_time, end_time, kind, notes, source, lecturer, room, group_name, source_url, recurrence_days, recurrence_colors FROM schedule_blocks WHERE date <= $1 ORDER BY date ASC, start_time ASC", [date]),
@@ -120,12 +121,14 @@ function DailyPlanPage() {
 
   function openNew() {
     setEditing(null);
+    setShowRepeatPicker(true);
     setDraft(emptyDraft(date));
     setShowEditor(true);
   }
 
   function openEdit(block: PlanBlock) {
     setEditing(block.id);
+    setShowRepeatPicker(true);
     setDraft({
       date: block.date, title: block.title, start_time: block.start_time, end_time: block.end_time,
       kind: block.kind, notes: block.notes, recurrence_days: parseDays(block.recurrence_days),
@@ -179,7 +182,7 @@ function DailyPlanPage() {
 
       <div className="mb-5 flex items-center justify-between rounded-xl border bg-card px-3 py-2">
         <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate((value) => shiftDate(value, -1))}><ChevronLeft className="size-4" /></Button>
-        <button type="button" className="flex items-center gap-2 text-sm font-medium" onClick={() => setDate(kigaliNow())}><CalendarDays className="size-4 text-muted-foreground" /> Jump to current day</button>
+        <button type="button" className="flex items-center gap-2 text-sm font-medium" onClick={() => setDate(kigaliNow())}><Button type="button" size="icon" variant="ghost" aria-label="Show or hide repeat day calendar" onClick={() => setShowRepeatPicker((value) => !value)}><CalendarDays className="size-4 text-muted-foreground" /></Button> Jump to current day</button>
         <Button variant="ghost" size="icon" aria-label="Next day" onClick={() => setDate((value) => shiftDate(value, 1))}><ChevronRight className="size-4" /></Button>
       </div>
 
@@ -210,13 +213,13 @@ function DailyPlanPage() {
             <label className="block text-xs font-medium">Activity type<select className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Draft["kind"] })}><option value="class">University class</option><option value="personal">Personal activity</option></select></label>
             <div className="rounded-xl border p-3.5">
               <div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" /><div><p className="text-xs font-semibold">Repeat</p><p className="text-[11px] text-muted-foreground">Choose the days this activity returns</p></div></div><span className="text-[10px] text-muted-foreground">{draft.recurrence_days.length ? `${draft.recurrence_days.length} days` : "Does not repeat"}</span></div>
-              <div className="mb-3 flex flex-wrap gap-1.5">
+              <div className={showRepeatPicker ? "mb-3 flex flex-wrap gap-1.5" : "hidden"}>
                 <Button type="button" size="sm" variant="outline" onClick={() => setRepeatDays([0,1,2,3,4])}>Class week</Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setRepeatDays([5,6])}>Weekends</Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setRepeatDays([0,1,2,3,4,5,6])}>Every week</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={() => setRepeatDays([])}>Never</Button>
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className={showRepeatPicker ? "grid grid-cols-7 gap-1.5" : "hidden"}>
                 {weekdays.map((day, index) => {
                   const selected = draft.recurrence_days.includes(index);
                   return <button key={day.name} type="button" aria-label={day.name} aria-pressed={selected} onClick={() => setRepeatDays(selected ? draft.recurrence_days.filter((value) => value !== index) : [...draft.recurrence_days, index].sort())} className="flex flex-col items-center gap-1.5 rounded-lg border px-1 py-2.5 text-xs font-semibold transition-colors" style={selected ? { backgroundColor: day.color, borderColor: day.color, color: "#fff" } : { backgroundColor: "transparent" }}><span>{day.short}</span><span className="text-[9px] font-normal">{day.name.slice(0,3)}</span></button>;
